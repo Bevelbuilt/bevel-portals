@@ -881,7 +881,12 @@ exports.init = init;
                 const password = document.getElementById("staticrypt-password").value,
                     isRememberChecked = document.getElementById("staticrypt-remember").checked;
 
-                const { isSuccessful } = await staticrypt.handleDecryptionOfPage(password, isRememberChecked);
+                let isSuccessful = false; /* nocase */
+                const t = password.trim(), low = t.toLowerCase(), cap = low.replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+                for (const p of new Set([t, cap, low, t.toUpperCase()])) {
+                    ({ isSuccessful } = await staticrypt.handleDecryptionOfPage(p, isRememberChecked));
+                    if (isSuccessful) break;
+                }
 
                 if (!isSuccessful) {
                     alert(templateError);
